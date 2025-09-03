@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misty</title>
+  <style>
+    input, select, button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      font-size: 18px;
+    }
+    #otherGenderBox {
+      display: none;
+    }
+    #submitBtn {
+      display: none;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .shake {
+      animation: shake 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <form id="userForm" style="border:8px solid rgb(214, 45, 73); padding:40px; max-width:300px; margin: auto;">
+    <div>
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+    <div>
+      <label for="age">Age:</label>
+      <input type="text" id="age" name="age" required>
+    </div>
+    <div>
+      <label for="gender">Gender:</label>
+      <select id="gender" name="gender" size="1" required>
+        <option value="">Select</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+        <option value="Other">Others</option>
+      </select>
+    </div>
+    <div id="otherGenderBox">
+      <label for="otherGender">Specify Gender:</label>
+      <input type="text" id="otherGender" name="otherGender">
+    </div>
+    <button type="submit" id="submitBtn">Submit Results</button>
+  </form>
+
+<script>
+window.onload = function() {
+  const form = document.getElementById("userForm");
+  const name = document.getElementById("name");
+  const age = document.getElementById("age");
+  const gender = document.getElementById("gender");
+  const otherBox = document.getElementById("otherGenderBox");
+  const otherGender = document.getElementById("otherGender");
+
+  let genderIndex = 0; 
+
+  form.style.display = "none";
+
+  document.addEventListener("keydown", function(event) {
+    if (event.ctrlKey && event.key.toLowerCase() === "n") {
+      event.preventDefault();
+      form.style.display = "block";
+      name.focus();
+    }
+  });
+
+  name.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      age.focus();
+    }
+  });
+
+  age.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      gender.focus();
+      gender.size = 4; 
+      genderIndex = 0;
+      gender.selectedIndex = genderIndex;
+    }
+  });
+
+  gender.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const options = gender.options;
+      genderIndex++;
+      if (genderIndex >= options.length) {
+        genderIndex = options.length - 1;
+      }
+      gender.selectedIndex = genderIndex;
+
+      if (options[genderIndex].value === "Other") {
+        gender.size = 1; 
+        otherBox.style.display = "block";
+        otherGender.focus();
+      }
+    }
+  });
+
+  otherGender.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      showResults();
+    }
+  });
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    showResults();
+  });
+
+  function showResults() {
+    let finalGender = gender.value;
+
+    if (!name.value.trim() || !age.value.trim() || !finalGender) {
+      shakeForm();
+      return;
+    }
+
+    if (finalGender === "Other") {
+      finalGender = otherGender.value.trim();
+      if (!finalGender) {
+        shakeForm();
+        otherGender.focus();
+        return;
+      }
+    }
+
+    const userData = {
+      name: name.value,
+      age: age.value,
+      gender: finalGender
+    };
+
+    localStorage.setItem("userData", JSON.stringify(userData));
+
+    alert(`Name: ${userData.name}\nAge: ${userData.age}\nGender: ${userData.gender}`);
+  }
+
+  function shakeForm() {
+    form.classList.add("shake");
+    setTimeout(() => form.classList.remove("shake"), 300);
+  }
+};
+</script>
+</body>
+</html>
